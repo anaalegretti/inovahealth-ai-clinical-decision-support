@@ -1,0 +1,19 @@
+# Livro de Colorir – Orações e Cânticos (PT · EN · ES)
+
+Primeiro capítulo: **Pai Nosso** (5 páginas, A4), em duas versões:
+
+| Arquivo | Idade | O que tem |
+|---|---|---|
+| `saida/pai-nosso-2a4anos.pdf` | 2 a 4 anos | Desenho com contorno forte para pintar + oração em letras grandes (PT, EN, ES) para o adulto ler |
+| `saida/pai-nosso-5anos.pdf` | 5+ anos | Desenho pontilhado para cobrir e pintar + palavras pontilhadas em pauta (PT e EN) para cobrir, com pontinho verde de início |
+
+## Como gerar de novo
+```
+python3 build.py     # cria os HTML em saida/
+node render.js       # cria os PDFs (usa Playwright/Chromium)
+```
+- `art.py` – personagens e elementos (Jesus, crianças, ovelhinha, coelho, pombinha, sol…)
+- `scenes.py` – as 5 cenas
+- `build.py` – textos da oração e layout das páginas
+
+Fontes (licença SIL OFL): Fredoka, Andika e EMS Readability (traço único para as letras pontilhadas).
