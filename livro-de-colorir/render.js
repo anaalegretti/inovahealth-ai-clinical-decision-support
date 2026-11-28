@@ -4,7 +4,9 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();
-  for (const name of ['pai-nosso-2a4anos', 'pai-nosso-5anos']) {
+  const fs = require('fs');
+  const names = fs.readdirSync(path.join(__dirname, 'saida')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
+  for (const name of names) {
     const html = path.join(__dirname, 'saida', name + '.html');
     await p.goto('file://' + html);
     await p.evaluate(() => document.fonts.ready);

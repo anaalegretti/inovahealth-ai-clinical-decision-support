@@ -345,3 +345,116 @@ def fish(cx, cy, s=1.0, flip=False):
 
 def bubble_text(text, x, y, size, cls="bubble"):
     return (f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" text-anchor="middle">{text}</text>')
+
+
+# ---------- Ave Maria ----------
+
+def mary(pose="open", held="", crown=False):
+    """Nossa Senhora fofinha com véu (~500 de altura). pose: open | hold | pray."""
+    p = []
+    p.append('<circle class="ln" cx="0" cy="-410" r="116"/>')
+    if crown:
+        for i in range(7):
+            a = math.radians(-160 + i * (140 / 6))
+            p.append(star(132 * math.cos(a), -410 + 132 * math.sin(a), 15, rot=-90 + (-160 + i * 140 / 6) + 90))
+    # manto (véu longo atrás)
+    p.append('<path class="ln" d="M -84,-400 C -96,-515 96,-515 84,-400 C 98,-300 122,-150 128,-12 '
+             'Q 0,4 -128,-12 C -122,-150 -98,-300 -84,-400 Z"/>')
+    p.append('<ellipse class="ln" cx="-36" cy="-6" rx="26" ry="12"/><ellipse class="ln" cx="36" cy="-6" rx="26" ry="12"/>')
+    # vestido
+    p.append('<path class="ln" d="M -42,-324 C -62,-240 -82,-110 -90,-12 Q 0,4 90,-12 C 82,-110 62,-240 42,-324 Z"/>')
+    p.append('<path class="ln thin" d="M -62,-180 Q 0,-170 62,-180 L 64,-162 Q 0,-152 -64,-162 Z"/>')  # faixa
+    p.append('<path class="nf" d="M -40,-140 Q -48,-80 -56,-16 M 40,-140 Q 48,-80 56,-16"/>')
+    if pose == "open":
+        sl = ('<circle class="ln" cx="-156" cy="-200" r="20"/>'
+              '<path class="ln" d="M -40,-314 C -92,-292 -134,-262 -166,-224 '
+              'C -156,-206 -142,-196 -124,-192 C -106,-214 -86,-230 -60,-238 Z"/>')
+        p.append(sl + mirror(sl))
+        p.append(held)
+    elif pose == "hold":
+        sl = ('<path class="ln" d="M -40,-314 C -84,-284 -90,-226 -64,-196 '
+              'L -28,-204 C -42,-232 -44,-268 -30,-302 Z"/>')
+        p.append(sl + mirror(sl))
+        p.append(held)
+        p.append('<circle class="ln" cx="-42" cy="-206" r="19"/><circle class="ln" cx="42" cy="-206" r="19"/>')
+    else:  # pray
+        sl = '<path class="ln" d="M -40,-314 C -74,-270 -64,-218 -14,-214 L -12,-236 C -36,-240 -42,-266 -30,-302 Z"/>'
+        p.append(sl + mirror(sl))
+        p.append('<path class="ln" d="M 0,-262 C -18,-250 -19,-222 -16,-204 L 16,-204 C 19,-222 18,-250 0,-262 Z"/>')
+        p.append('<path class="nf thin" d="M 0,-256 L 0,-206"/>')
+    # rosto
+    p.append('<ellipse class="ln" cx="0" cy="-398" rx="58" ry="62"/>')
+    if pose == "pray":
+        p.append(eyes_closed(22, -398, 10))
+    else:
+        p.append(eyes_open(22, -402))
+    p.append(cheeks(37, -378, 8) + smile(-366, 11, 10))
+    # franjinha
+    p.append('<path class="ln" d="M -54,-420 C -40,-470 40,-470 54,-420 C 34,-436 12,-438 0,-424 C -12,-438 -34,-436 -54,-420 Z"/>')
+    # borda do véu em volta do rosto
+    p.append('<path class="ln" d="M -86,-318 C -96,-430 -84,-508 0,-508 C 84,-508 96,-430 86,-318 '
+             'L 64,-322 C 70,-420 58,-472 0,-472 C -58,-472 -70,-420 -64,-322 Z"/>')
+    return "".join(p)
+
+
+def angel(kind="girl", pose="wave", eyes="open"):
+    """Anjinho: criança com asas e auréola."""
+    wing = ('<path class="ln" d="M -24,-150 C -50,-214 -130,-250 -160,-206 C -176,-180 -160,-150 -140,-146 '
+            'C -150,-128 -134,-108 -112,-114 C -112,-96 -88,-88 -72,-100 C -56,-104 -36,-120 -24,-132 Z"/>'
+            '<path class="nf thin" d="M -48,-160 Q -96,-196 -136,-184 M -50,-138 Q -90,-152 -118,-140"/>')
+    halo = '<ellipse class="ln" cx="0" cy="-322" rx="38" ry="10"/>'
+    return wing + mirror(wing) + child(kind, pose, eyes) + halo
+
+
+def baby_jesus():
+    """Menino Jesus enroladinho (origem no centro)."""
+    p = []
+    p.append('<circle class="ln" cx="-58" cy="-6" r="44"/>')  # auréola
+    p.append('<path class="ln" d="M -40,-36 C 10,-44 70,-40 86,-8 C 96,14 70,36 30,36 L -40,36 Z"/>')
+    p.append('<path class="nf thin" d="M 0,-36 Q 20,0 0,36 M 40,-34 Q 58,0 40,34"/>')
+    p.append('<circle class="ln" cx="-56" cy="-2" r="34"/>')
+    p.append(g(eyes_closed(12, -2, 7) + cheeks(20, 12, 6) + smile(12, 6, 6), -56, 0))
+    p.append('<path class="nf thin" d="M -62,-34 C -66,-46 -50,-50 -50,-40"/>')
+    return "".join(p)
+
+
+def manger(with_baby=True):
+    """Manjedoura (origem no chão)."""
+    p = []
+    p.append('<path class="ln" d="M -110,0 L -70,-90 L -56,-90 L -94,0 Z"/>' + mirror('<path class="ln" d="M -110,0 L -70,-90 L -56,-90 L -94,0 Z"/>'))
+    p.append('<path class="ln" d="M -120,-130 L 120,-130 L 92,-70 L -92,-70 Z"/>')
+    p.append('<path class="nf thin" d="M -100,-110 L 100,-110 M -96,-90 L 96,-90"/>')
+    # palha
+    p.append('<path class="ln" d="M -126,-128 L -110,-150 L -96,-134 L -78,-154 L -60,-136 L -40,-152 '
+             'L 40,-152 L 60,-136 L 78,-154 L 96,-134 L 110,-150 L 126,-128 Z"/>')
+    if with_baby:
+        p.append(g(baby_jesus(), 0, -168, 1.0))
+    return "".join(p)
+
+
+def big_star(cx, cy, s=1.0):
+    out = ""
+    for a in range(0, 360, 45):
+        ar = math.radians(a + 22.5)
+        out += f'<path class="nf" d="M {58*math.cos(ar):.1f},{58*math.sin(ar):.1f} L {86*math.cos(ar):.1f},{86*math.sin(ar):.1f}"/>'
+    out += star(0, 0, 52)
+    return g(out, cx, cy, s)
+
+
+def lily(x, ground, s=1.0, h=150):
+    out = f'<path class="nf" d="M 0,0 L 0,{-h}"/>'
+    for (yy, side) in ((0.35, -1), (0.55, 1)):
+        out += (f'<path class="ln" d="M 0,{-h*yy} C {side*20},{-h*yy-20} {side*36},{-h*yy-14} {side*40},{-h*yy-4} '
+                f'C {side*28},{-h*yy+4} {side*12},{-h*yy+4} 0,{-h*yy} Z"/>')
+    for (bx, by, rot) in ((0, -h, 0), (-28, -h * 0.78, -35), (28, -h * 0.72, 35)):
+        bell = ('<path class="ln" d="M 0,0 C -10,-14 -22,-30 -26,-44 L -12,-36 L 0,-52 L 12,-36 L 26,-44 C 22,-30 10,-14 0,0 Z"/>')
+        out += g(bell, bx, by, 0.85, rot=rot)
+    return g(out, x, ground, s)
+
+
+def butterfly(cx, cy, s=1.0, rot=0):
+    out = ('<ellipse class="ln" cx="-18" cy="-12" rx="18" ry="15"/><ellipse class="ln" cx="18" cy="-12" rx="18" ry="15"/>'
+           '<ellipse class="ln" cx="-14" cy="12" rx="12" ry="11"/><ellipse class="ln" cx="14" cy="12" rx="12" ry="11"/>'
+           '<ellipse class="ln" cx="0" cy="0" rx="5" ry="22"/>'
+           '<path class="nf thin" d="M -2,-20 Q -8,-34 -14,-36 M 2,-20 Q 8,-34 14,-36"/>')
+    return g(out, cx, cy, s, rot=rot)

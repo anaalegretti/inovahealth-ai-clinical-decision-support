@@ -1,18 +1,19 @@
-"""Gera o livro de colorir do Pai Nosso em duas versões (HTML pronto para PDF A4).
+"""Gera o livro de colorir (cada oração = um capítulo) em duas versões (HTML pronto para PDF A4).
 
-  python3 build.py   -> saida/pai-nosso-2a4anos.html e saida/pai-nosso-5anos.html
+  python3 build.py   -> saida/<oracao>-2a4anos.html e saida/<oracao>-5anos.html
   node render.js     -> PDFs e prévias PNG
 """
 import base64
 import os
 import re
 
-from scenes import SCENES
+import scenes
+import scenes_ave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "saida")
 
-PAGES = [
+PAI_NOSSO = [
     {
         "pt": "Pai Nosso, que estais nos céus, santificado seja o vosso nome.",
         "en": "Our Father, who art in heaven, hallowed be thy name.",
@@ -43,6 +44,46 @@ PAGES = [
         "es": "No nos dejes caer en la tentación, y líbranos del mal. Amén.",
         "trace": ["Amém", "Amen"],
     },
+]
+
+AVE_MARIA = [
+    {
+        "pt": "Ave Maria, cheia de graça, o Senhor é convosco.",
+        "en": "Hail Mary, full of grace, the Lord is with thee.",
+        "es": "Dios te salve, María, llena eres de gracia, el Señor es contigo.",
+        "trace": ["Ave Maria", "Hail Mary"],
+    },
+    {
+        "pt": "Bendita sois vós entre as mulheres,",
+        "en": "Blessed art thou among women,",
+        "es": "Bendita tú eres entre todas las mujeres,",
+        "trace": ["Bendita", "Blessed"],
+    },
+    {
+        "pt": "e bendito é o fruto do vosso ventre, Jesus.",
+        "en": "and blessed is the fruit of thy womb, Jesus.",
+        "es": "y bendito es el fruto de tu vientre, Jesús.",
+        "trace": ["Menino Jesus", "Baby Jesus"],
+    },
+    {
+        "pt": "Santa Maria, Mãe de Deus, rogai por nós, pecadores,",
+        "en": "Holy Mary, Mother of God, pray for us sinners,",
+        "es": "Santa María, Madre de Dios, ruega por nosotros, pecadores,",
+        "trace": ["Mãe de Deus", "Holy Mary"],
+    },
+    {
+        "pt": "agora e na hora de nossa morte. Amém.",
+        "en": "now and at the hour of our death. Amen.",
+        "es": "ahora y en la hora de nuestra muerte. Amén.",
+        "trace": ["Amém", "Amen"],
+    },
+]
+
+CHAPTERS = [
+    {"slug": "pai-nosso", "name": "Pai Nosso", "header": "Pai Nosso · Our Father · Padre Nuestro",
+     "pages": PAI_NOSSO, "scenes": scenes.SCENES},
+    {"slug": "ave-maria", "name": "Ave Maria", "header": "Ave Maria · Hail Mary · Ave María",
+     "pages": AVE_MARIA, "scenes": scenes_ave.SCENES},
 ]
 
 # ---------------- fonte de traço único (letras pontilhadas) ----------------
@@ -174,15 +215,15 @@ CROSS = ('<svg viewBox="0 0 40 40"><path d="M16 3h8v11h11v8H24v15h-8V22H5v-8h11z
          'stroke-width="3" stroke-linejoin="round"/></svg>')
 
 
-def page_html(i, p, version):
-    scene = SCENES[i]()
+def page_html(ch, i, p, version):
+    scene = ch["scenes"][i]()
     dotted = version == "5"
     art_w = 186 if not dotted else 186
     art_h = art_w * 0.8
     vb_h = 800
     svg = (f'<svg viewBox="0 0 1000 {vb_h}" preserveAspectRatio="xMidYMid meet" '
            f'style="width:{art_w}mm;height:{art_h:.1f}mm" class="{"dotted" if dotted else ""}">{scene}</svg>')
-    head = (f'<div class="head"><div class="t">{CROSS}<span>Pai Nosso · Our Father · Padre Nuestro</span></div>'
+    head = (f'<div class="head"><div class="t">{CROSS}<span>{ch["header"]}</span></div>'
             f'<div class="n">{i+1}</div></div>')
     text = ('<div class="text">'
             f'<div class="line"><span class="tag">PT</span><div class="pt">{p["pt"]}</div></div>'
@@ -202,19 +243,22 @@ def page_html(i, p, version):
     return f'<section class="page {"v5" if dotted else "v2"}">{body}</section>'
 
 
-def build(version):
+def build(ch, version):
     fonts = (font_face("Fredoka", "fredoka-latin-600-normal.woff2", 600)
              + font_face("Andika", "andika-latin-400-normal.woff2", 400)
              + font_face("Andika", "andika-latin-700-normal.woff2", 700))
-    title = "Pai Nosso – Livro de Colorir (2 a 4 anos)" if version == "2" else "Pai Nosso – Cobrir e Colorir (5+ anos)"
-    pages = "".join(page_html(i, p, version) for i, p in enumerate(PAGES))
+    title = (f"{ch['name']} – Livro de Colorir (2 a 4 anos)" if version == "2"
+             else f"{ch['name']} – Cobrir e Colorir (5+ anos)")
+    pages = "".join(page_html(ch, i, p, version) for i, p in enumerate(ch["pages"]))
     return (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{title}</title>'
             f'<style>{fonts}{PAGE_CSS}{ART_CSS}</style></head><body>{pages}</body></html>')
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for v, name in (("2", "pai-nosso-2a4anos"), ("5", "pai-nosso-5anos")):
-        with open(os.path.join(OUT, name + ".html"), "w", encoding="utf-8") as f:
-            f.write(build(v))
-        print("ok", name)
+    for ch in CHAPTERS:
+        for v, suffix in (("2", "2a4anos"), ("5", "5anos")):
+            name = f"{ch['slug']}-{suffix}"
+            with open(os.path.join(OUT, name + ".html"), "w", encoding="utf-8") as f:
+                f.write(build(ch, v))
+            print("ok", name)
